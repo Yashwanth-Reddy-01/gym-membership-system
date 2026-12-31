@@ -35,7 +35,7 @@ app.use(
 app.use(express.json());
 
 // Live health check endpoint (matches Case Study Figure 7 & 8)
-app.get("/", (_req, res) => {
+app.get("/health", (_req, res) => {
   res.status(200).json({ message: "Gym Membership API is running" });
 });
 
@@ -46,11 +46,20 @@ app.use("/api/plans", planRoutes);
 app.use("/api/members", memberRoutes);
 app.use("/api/checkins", checkinRoutes);
 
-// Optional: serve built frontend when client/dist exists
+// Serve built frontend when client/dist exists (e.g. on Render), while keeping API health check on GET /
 const clientDistPath = path.join(__dirname, "..", "client", "dist");
-if (fs.existsSync(clientDistPath)) {
+const hasClientDist = fs.existsSync(clientDistPath);
+
+app.get("/", (req, res) => {
+  if (hasClientDist && (req.headers.accept || "").includes("text/html")) {
+    return res.sendFile(path.join(clientDistPath, "index.html"));
+  }
+  return res.status(200).json({ message: "Gym Membership API is running" });
+});
+
+if (hasClientDist) {
   app.use(express.static(clientDistPath));
-  app.get(/^\/(?!api).*/, (_req, res) => {
+  app.get(/^\/(?!api|health).*/, (_req, res) => {
     res.sendFile(path.join(clientDistPath, "index.html"));
   });
 }
