@@ -1,0 +1,177 @@
+{
+  "info": {
+    "name": "LG5 Brief 15 - Gym Membership API",
+    "description": "Complete Postman collection covering all 6 roles, Access rule, Limit rule, and Data rule.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "trainerToken", "value": "" },
+    { "key": "planId", "value": "" },
+    { "key": "memberId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Role 1 - Health Check",
+      "item": [
+        {
+          "name": "GET Server Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role 2 - Register & Password Hashing",
+      "item": [
+        {
+          "name": "POST Register Trainer (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Trainer\",\n  \"email\": \"ravi@gym.com\",\n  \"password\": \"Ravi@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST Duplicate Email (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ravi Trainer\",\n  \"email\": \"ravi@gym.com\",\n  \"password\": \"Ravi@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST Missing Fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ravi@gym.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role 3 - Login & JWT",
+      "item": [
+        {
+          "name": "POST Login Admin (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@gym.com\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Trainer (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ravi@gym.com\",\n  \"password\": \"Ravi@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role 5 - Plans CRUD",
+      "item": [
+        {
+          "name": "GET All Plans",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/plans"
+          }
+        },
+        {
+          "name": "POST Create Plan (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gold Quarterly\",\n  \"description\": \"90-day full gym access\",\n  \"durationDays\": 90,\n  \"price\": 3999,\n  \"features\": [\"All-day access\", \"Personal training\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/plans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Role 4, 5 & 6 - Members, Rules & Check-in",
+      "item": [
+        {
+          "name": "GET Members (Access Rule Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{trainerToken}}" }],
+            "url": "{{baseUrl}}/api/members?sort=name&order=asc"
+          }
+        },
+        {
+          "name": "POST Assign Second Active Plan (Limit Rule 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": \"{{planId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/members/{{memberId}}/plan"
+          }
+        },
+        {
+          "name": "POST Check-in Member (Data Rule 200 or 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{trainerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Morning session\"\n}"
+            },
+            "url": "{{baseUrl}}/api/members/{{memberId}}/checkin"
+          }
+        },
+        {
+          "name": "GET Export Members CSV (Stream)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/members/export"
+          }
+        }
+      ]
+    }
+  ]
+}
