@@ -1,0 +1,10 @@
+{
+  "name": "gym-membership-system-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix client install && npm --prefix client run build && npm --prefix gym-membership install",
+    "build": "npm --prefix client install && npm --prefix client run build && npm --prefix gym-membership install",
+    "start": "npm --prefix gym-membership start"
+  }
+}
